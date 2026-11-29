@@ -1,218 +1,160 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
+	"net/http"
 )
 
+func exampleHandler (w http.ResponseWriter, r *http.Request) {
+	// r es la peticion que se recibe
+	/*
+	r.Method
+	r.URL.Path
+	r.Header
+	r.Body
+	*/
+
+	fmt.Println(r.Method)
+	fmt.Println(r.URL.Path)
+
+	// w -> mecanismo para escribir la respuesta
+
+	/*
+	Headers
+	status code
+	Body
+	*/
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	w.Write([]byte(`{"message":"Hello"}`))
+}
+
 /*
-func personalInfo(name string, age int, Country string, Developer bool) {
-	fmt.Println("name: ", name, "Age: ", age, "Country: ", Country, "Developer: ", Developer )
-}
-
-func main () {
-	personalInfo("Zenen Contreras", 24, "Colombia", true)
-
-}
+Código	- Significado		- Cuándo utilizarlo
+200	- OK	 				- Operación exitosa
+201	- Created				- Recurso creado
+204	- No Content			- Operación exitosa sin body
+400	- Bad Request			- Solicitud inválida
+401	- Unauthorized			- Falta autenticación válida
+403	- Forbidden				- No tiene permisos
+404	- Not Found				- Recurso inexistente
+405	- Method Not Allowed 	- Método no permitido
+500	- Internal Server Error	- Error interno del servidor
 
 */
 
-func practicaDia2 (){
-	numbers := [5]int{10,20,30,40,50}
-
-	fmt.Println(numbers[0])
-	fmt.Println(numbers[4])
-	numbers[0] = 100
-	fmt.Println(numbers)
-
-	for i := 0; i < len(numbers); i++ {
-		fmt.Println("For basico: ", numbers[i])
-	}
-
-	for _, value := range numbers{
-		fmt.Println("Range: ", value)
-	}
-
-	numbers2 := []int{10, 20, 30}
-
-	fmt.Println(numbers2)
-
-	numbers2 = append(numbers2, 40, 50, 60)
-
-	fmt.Println(len(numbers2))
-	fmt.Println(cap(numbers2))
-
-	numbers2 = numbers2[0:5]
-
-	fmt.Println(numbers2)
-
-	technologies := []string{
-		"React",
-		"TypeScript",
-		"Go",
-		"PostgreSQL",
-		"Docker",
-	}
-
-	for _, value := range technologies {
-		fmt.Println(value)
-	}
-
-	technologies = technologies[2:5]
-
-	fmt.Println("Slice: ", technologies)
-
+type HelloResponse struct{
+	Message string `json:"message"`
 }
 
+func helloHandler(w http.ResponseWriter, r *http.Request){
 
-func average(grades []float64) float64 {
-
-	if len(grades) == 0 {
-		return 0.0
+	if r.Method != http.MethodGet {
+		http.Error(
+			w,
+			"Method not allowed",
+			http.StatusMethodNotAllowed,
+		)
+		
+		return
 	}
 
-	sum := 0.0
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusCreated)
 
-	for _, value := range grades {
-		sum += value
-		fmt.Println(sum)
-	}
+	response := HelloResponse{Message: "Hello from the /hello endpoint"}
 
-	return sum / float64(len(grades))
+	json.NewEncoder(w).Encode(response)
 }
 
-func mapbasico () {
-	ages := map[string]int{}
+type healthResponse struct{
+	Status string `json:"status"`
+}
 
-	ages["Zenen"] = 24
-	ages["Ana"] = 22
-	ages["Carlos"] = 27
-
-	value, ok := ages["Zenen"]
-
-	if !ok{
-		fmt.Println("user not found")
-	}else{
-		fmt.Println("User found: ", value)
-	}
-
-	delete(ages, "Ana")
-	fmt.Println(ages)
+func healthHandler (w http.ResponseWriter , r *http.Request) {
+	fmt.Println(r.Method)
+	fmt.Println(r.URL.Path)
 	
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+
+	response := healthResponse{Status: "OK"}
+
+	json.NewEncoder(w).Encode(response)
+
 }
 
-var repositories = map[int]string{
-	1: "Git2Post",
-	2: "DevPulse",
-	3: "Portfolio",
+type greetResponse struct {
+	Message string `json:"message"`
 }
 
-func findRepository (id int) (string, bool){
+func greetHandler (w http.ResponseWriter, r *http.Request) {
 
-	name, ok := repositories[id]
+	name := r.URL.Query().Get("name")
 
-	if !ok{
-		fmt.Println("No se encontro un repositorio con ese id", ok)
-	}else{
-		fmt.Println("Reposiorio encontrado! ", name)
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+
+	var response greetResponse
+
+	if name == "" {
+		name = "Developer"
 	}
 
-	return name, ok
+	response = greetResponse{Message : "Hello, " + name}
+
+	json.NewEncoder(w).Encode(response)
 
 }
 
-type Post struct {
-	ID int `json:"id"`
-	Content string `json:"content"`
+type EchoRequest struct {
+	Name string `json:"name"`
+	Message string `json:"message"`
+	Active bool `json:"active"`
+}
+
+func echoHandler (w http.ResponseWriter, r *http.Request) {
+
+	if r.Method != http.MethodPost {
+		http.Error(
+			w,
+			"Method not allowed" ,
+			http.StatusMethodNotAllowed,
+		)
+	}
+
+	var request EchoRequest
+
+	err := json.NewDecoder(r.Body).Decode(&request)
+
+	if err != nil {
+		http.Error(
+			w,
+			"Body invalid",
+			http.StatusBadRequest,
+		)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusCreated)
+
+	json.NewEncoder(w).Encode(request)
 }
 
 
-func login(username string, password int) {
-	if username == "admin" && password == 1234 {
-		fmt.Println("Login Succesful")
-	} else {
-		fmt.Println("Invalid Credential")
-	}
-}
+func main () {
 
-func buscarPost (posts []Post, id int) (Post, bool){
+	http.HandleFunc("/hello", helloHandler)
+	http.HandleFunc("/health", healthHandler)
+	http.HandleFunc("/greet", greetHandler)
+	http.HandleFunc("/echo", echoHandler)
 
-	for _, post := range posts{
-		if post.ID == id{
-			return post, true
-		}
-	}
-	return Post{}, false
-}
 
-func punter () {
-	age := 24
-	ptr := &age
+	fmt.Println("Welcome to Go server, http://localhost:8000")
 
-	fmt.Println(age) // variable
-	fmt.Println(ptr) // direccion en memoria
-	fmt.Println(*ptr) // valor apuntado
-
-	*ptr = 30
-
-	fmt.Println(age) // variable modificada en la direccion en memoria
-
-	post := Post{
-		ID: 1,
-		Content: "Old Content",
-	}
-
-	ptrPost := &post
-
-	*&ptrPost.Content = "New Content"
-
-	fmt.Println(post.Content)
-}
-
-func (p Post) Print(){
-	fmt.Println(p.Content)
-}
-
-func main() {
-	grades := []float64{4, 5, 3, 2}
-
-	login("admin", 1234)
-
-	practicaDia2()
-
-	fmt.Println(average(grades))
-
-	mapbasico()
-
-	findRepository(2)
-
-	post := Post{
-		ID: 1,
-		Content: "Learning go",
-	}
-
-	post.Content = "Learning Go for backend development"
-	fmt.Println(post.ID , post.Content)
-
-	posts := []Post{
-		{
-			ID: 1,
-			Content: "Learning go",
-		},
-		{
-			ID: 2,
-			Content: "Building Git2post",
-		},
-	}
-
-	for _, post := range posts{
-		fmt.Println(post)
-	}
-
-	fmt.Println(buscarPost(posts, 2))
-
-	punter()
-
-	post.Print()
-
+	http.ListenAndServe(":8000", nil)
 
 }
