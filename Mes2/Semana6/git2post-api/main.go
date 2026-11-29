@@ -123,16 +123,21 @@ func echoHandler (w http.ResponseWriter, r *http.Request) {
 			"Method not allowed" ,
 			http.StatusMethodNotAllowed,
 		)
+		return
 	}
 
 	var request EchoRequest
 
-	err := json.NewDecoder(r.Body).Decode(&request)
+	decoder := json.NewDecoder(r.Body) // crear el  decoder
+
+	decoder.DisallowUnknownFields() // ignorar los campos que no son conocidos si coloca otro campo entonces le sale bad request
+
+	err := decoder.Decode(&request)
 
 	if err != nil {
 		http.Error(
 			w,
-			"Body invalid",
+			"message: Body invalid",
 			http.StatusBadRequest,
 		)
 		return
