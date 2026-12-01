@@ -27,10 +27,11 @@ func GetPost(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.Atoi(idText)
 
 	if err != nil || id <= 0 {
-		http.Error(
+
+		WriteError(
 			w,
-			"Invalid Path Value",
 			http.StatusBadRequest,
+			"Invalid Path value",
 		)
 		return
 	}
@@ -38,10 +39,10 @@ func GetPost(w http.ResponseWriter, r *http.Request) {
 	post, err := services.GetPostById(id)
 
 	if err != nil {
-		http.Error(
+		WriteError(
 			w,
-			"Post not found",
 			http.StatusNotFound,
+			"Post not found",
 		)
 		return
 	}
@@ -53,60 +54,47 @@ func GetPost(w http.ResponseWriter, r *http.Request) {
 
 }
 
-func DeletePost (w http.ResponseWriter, r *http.Request) {
+func DeletePost(w http.ResponseWriter, r *http.Request) {
 
 	idText := r.PathValue("id")
 
-	id, err := strconv.Atoi(idText) 
+	id, err := strconv.Atoi(idText)
 
-	if err != nil || id <= 0{
-		http.Error(
+	if err != nil || id <= 0 {
+		WriteError(
 			w,
-			"invalid path Value",
 			http.StatusBadRequest,
+			"invalid path Value",
 		)
 		return
 	}
 
-	post, err := services.GetPostById(id)
+	err = services.DeletePostById(id)
 
 	if err != nil {
-		http.Error(
+		WriteError(
 			w,
-			"Id Not Found",
 			http.StatusNotFound,
-		)
-		return
-	}
-
-	err = services.DeletePostById(post.ID)
-
-	if err != nil {
-		http.Error(
-			w,
 			"Post not found",
-			http.StatusNotFound,
 		)
 		return
 	}
 
-
-	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusNoContent)
 
 }
 
 type request struct {
 	Content string `json:"content"`
-}	
+}
 
-func CreatePost (w http.ResponseWriter, r *http.Request) {
+func CreatePost(w http.ResponseWriter, r *http.Request) {
 
-	if r.Method != http.MethodPost{
-		http.Error(
+	if r.Method != http.MethodPost {
+		WriteError(
 			w,
-			"Method not supported",
 			http.StatusMethodNotAllowed,
+			"Method not supported",
 		)
 		return
 	}
@@ -114,33 +102,35 @@ func CreatePost (w http.ResponseWriter, r *http.Request) {
 	var request request
 
 	decoder := json.NewDecoder(r.Body)
-	
+
 	decoder.DisallowUnknownFields()
 
 	err := decoder.Decode(&request)
 
 	if err != nil {
-		http.Error(
+		WriteError(
 			w,
-			"Invalid body",
 			http.StatusBadRequest,
+			"Invalid body",
 		)
 		return
 	}
 
 	if strings.TrimSpace(request.Content) == "" {
-		http.Error(
+		WriteError(
 			w,
-			"Content is required",
 			http.StatusBadRequest,
+			"Content is required",
 		)
 		return
 	}
 
-	post := services.CreatePost(request.Content)
+	content := strings.TrimSpace(request.Content)
+
+	post := services.CreatePost(content)
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
 
-	json.NewEncoder(w).Encode(post)		
+	json.NewEncoder(w).Encode(post)
 }
