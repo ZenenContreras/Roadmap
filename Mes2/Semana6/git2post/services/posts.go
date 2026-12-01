@@ -1,11 +1,10 @@
-//logica de negocio
+// logica de negocio
 package services
 
 import (
-	"git2post/models"
 	"errors"
+	"git2post/models"
 )
-
 
 var posts = []models.Post{
 	{ID: 1, Content: "Learning Go 1"},
@@ -13,11 +12,11 @@ var posts = []models.Post{
 	{ID: 3, Content: "Learning Go 3"},
 }
 
-func GetPost () []models.Post {
+func GetPost() []models.Post {
 	return posts
 }
 
-func GetPostById (id int) (models.Post, error) {
+func GetPostById(id int) (models.Post, error) {
 	for _, post := range posts {
 		if post.ID == id {
 			return post, nil
@@ -37,18 +36,17 @@ func DeletePostById(id int) error {
 	}
 
 	return errors.New("Post not found")
-	
+
 }
 
-func CreatePost (content string) models.Post{
+func CreatePost(content string) models.Post {
 
 	newPost := models.Post{
-		ID : len(posts) + 1,
+		ID:      len(posts) + 1,
 		Content: content,
 	}
 
 	posts = append(posts, newPost)
-	
 
 	return newPost
 }
