@@ -12,31 +12,32 @@ type ErrorResponse struct {
 	Status int `json:"status"`
 }
 
+/*
 func exampleHandler(w http.ResponseWriter, r *http.Request) {
 	// r es la peticion que se recibe
-	/*
+	
 		r.Method
 		r.URL.Path
 		r.Header
 		r.Body
-	*/
+	
 
 	fmt.Println(r.Method)
 	fmt.Println(r.URL.Path)
 
 	// w -> mecanismo para escribir la respuesta
 
-	/*
+	
 		Headers
 		status code
 		Body
-	*/
+	
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 	w.Write([]byte(`{"message":"Hello"}`))
 }
-
+*/
 /*
 Código	- Significado		- Cuándo utilizarlo
 200	- OK	 				- Operación exitosa

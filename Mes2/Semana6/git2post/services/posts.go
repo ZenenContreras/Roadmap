@@ -39,3 +39,16 @@ func DeletePostById(id int) error {
 	return errors.New("Post not found")
 	
 }
+
+func CreatePost (content string) models.Post{
+
+	newPost := models.Post{
+		ID : len(posts) + 1,
+		Content: content,
+	}
+
+	posts = append(posts, newPost)
+	
+
+	return newPost
+}

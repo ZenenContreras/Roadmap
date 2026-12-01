@@ -4,8 +4,8 @@ package main
 
 import (
 	"git2post/handlers"
-	"net/http"
 	"log"
+	"net/http"
 )
 
 func main() {
@@ -13,6 +13,7 @@ func main() {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /posts", handlers.GetPostsHandler)
+	mux.HandleFunc("POST /posts", handlers.CreatePost)
 	mux.HandleFunc("GET /posts/{id}", handlers.GetPost)
 	mux.HandleFunc("DELETE /posts/{id}", handlers.DeletePost)
 
