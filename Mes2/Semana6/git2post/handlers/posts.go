@@ -31,6 +31,7 @@ func GetPost(w http.ResponseWriter, r *http.Request) {
 		WriteError(
 			w,
 			http.StatusBadRequest,
+			"INVALID_PATH_VALUE",
 			"Invalid Path value",
 		)
 		return
@@ -42,6 +43,7 @@ func GetPost(w http.ResponseWriter, r *http.Request) {
 		WriteError(
 			w,
 			http.StatusNotFound,
+			"POST_NOT_FOUND",
 			"Post not found",
 		)
 		return
@@ -64,6 +66,7 @@ func DeletePost(w http.ResponseWriter, r *http.Request) {
 		WriteError(
 			w,
 			http.StatusBadRequest,
+			"INVALID_PATH_VALUE",
 			"invalid path Value",
 		)
 		return
@@ -75,6 +78,7 @@ func DeletePost(w http.ResponseWriter, r *http.Request) {
 		WriteError(
 			w,
 			http.StatusNotFound,
+			"POST_NOT_FOUND",
 			"Post not found",
 		)
 		return
@@ -94,6 +98,7 @@ func CreatePost(w http.ResponseWriter, r *http.Request) {
 		WriteError(
 			w,
 			http.StatusMethodNotAllowed,
+			"METHOD_NOT_SUPPORTED",
 			"Method not supported",
 		)
 		return
@@ -111,6 +116,7 @@ func CreatePost(w http.ResponseWriter, r *http.Request) {
 		WriteError(
 			w,
 			http.StatusBadRequest,
+			"INVALID_BODY",
 			"Invalid body",
 		)
 		return
@@ -120,6 +126,7 @@ func CreatePost(w http.ResponseWriter, r *http.Request) {
 		WriteError(
 			w,
 			http.StatusBadRequest,
+			"CONTENT_REQUIRED",
 			"Content is required",
 		)
 		return

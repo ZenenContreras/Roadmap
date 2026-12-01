@@ -13,7 +13,7 @@ type ApiError struct {
 	Timestamp string `json:"timestamp"`
 }
 
-func WriteError (w http.ResponseWriter, status int, message string ) {
+func WriteError (w http.ResponseWriter, status int, code string, message string ) {
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
@@ -21,6 +21,7 @@ func WriteError (w http.ResponseWriter, status int, message string ) {
 	apiError := ApiError{
 		Status: status,
 		Message: message,
+		Code: code,
 		Timestamp: time.Now().UTC().Format(time.RFC3339),
 	}
 
