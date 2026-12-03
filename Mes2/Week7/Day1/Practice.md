@@ -139,12 +139,12 @@ Then query all users.
 
 Insert these four posts into `posts`:
 
-| title | content | is_published |
-|---|---|---|
-| Learning Go | Today I learned structs and interfaces in Go. | TRUE |
-| PostgreSQL Basics | Starting to learn relational databases. | TRUE |
-| My First API | Building a REST API with Go. | FALSE |
-| Understanding Redis | Exploring caching fundamentals. | FALSE |
+| title               | content                                       | is_published |
+| ------------------- | --------------------------------------------- | ------------ |
+| Learning Go         | Today I learned structs and interfaces in Go. | TRUE         |
+| PostgreSQL Basics   | Starting to learn relational databases.       | TRUE         |
+| My First API        | a                                             | FALSE        |
+| Understanding Redis | Exploring caching fundamentals.               | FALSE        |
 
 Requirements:
 
@@ -315,16 +315,16 @@ Answer in your own words. Do not copy definitions.
 
 Before considering Day 1 complete, verify:
 
-- [ ] PostgreSQL is installed and running.
-- [ ] You created the `git2post` database.
-- [ ] You created the `users` and `posts` tables.
-- [ ] You inserted the requested users and posts.
-- [ ] You used `SELECT`, `WHERE`, `ORDER BY`, and `LIMIT`.
-- [ ] You performed `UPDATE` and `DELETE` operations correctly.
-- [ ] You tested `UNIQUE`, `NOT NULL`, and `DEFAULT`.
-- [ ] You created an index and understand its purpose.
-- [ ] You completed the mini challenge.
-- [ ] You answered the understanding questions.
+- [x] PostgreSQL is installed and running.
+- [x] You created the `git2post` database.
+- [x] You created the `users` and `posts` tables.
+- [x] You inserted the requested users and posts.
+- [x] You used `SELECT`, `WHERE`, `ORDER BY`, and `LIMIT`.
+- [x] You performed `UPDATE` and `DELETE` operations correctly.
+- [x] You tested `UNIQUE`, `NOT NULL`, and `DEFAULT`.
+- [x] You created an index and understand its purpose.
+- [x] You completed the mini challenge.
+- [x] You answered the understanding questions.
 
 ## Expected outcome
 
