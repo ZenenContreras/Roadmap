@@ -3,7 +3,7 @@ package services
 
 import (
 	"errors"
-	"git2post/models"
+	"git2post/internal/models"
 )
 
 var posts = []models.Post{

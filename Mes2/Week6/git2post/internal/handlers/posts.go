@@ -4,7 +4,7 @@ package handlers
 
 import (
 	"encoding/json"
-	"git2post/services"
+	"git2post/internal/services"
 	"net/http"
 	"strconv"
 	"strings"

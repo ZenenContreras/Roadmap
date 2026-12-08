@@ -3,7 +3,7 @@
 package main
 
 import (
-	"git2post/handlers"
+	"git2post/internal/handlers"
 	"log"
 	"net/http"
 )
