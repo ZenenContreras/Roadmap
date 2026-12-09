@@ -3,14 +3,41 @@
 package main
 
 import (
+	"context"
+	"git2post/internal/database"
 	"git2post/internal/handlers"
 	"log"
 	"net/http"
+
+	"github.com/joho/godotenv"
 )
 
 func main() {
 
+	err := godotenv.Load()
+
+	if err != nil {
+		log.Println("No .env file configured yet")
+	}
+
+	ctx := context.Background()
+
+	pool, err := database.NewPostgresPool(ctx)
+
+	if err != nil{
+		log.Fatal(err)
+	}
+
+	defer pool.Close()
+
+	userHandler := handlers.UserHandler{
+		Pool: pool,
+	}
+
 	mux := http.NewServeMux()
+
+
+	mux.HandleFunc("GET /users/{id}", userHandler.GetUserById)
 
 	mux.HandleFunc("GET /posts", handlers.GetPostsHandler)
 	mux.HandleFunc("POST /posts", handlers.CreatePost)
