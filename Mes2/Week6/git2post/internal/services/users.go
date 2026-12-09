@@ -67,3 +67,28 @@ func GetUser(ctx context.Context , pool *pgxpool.Pool ,id int) (models.Users, er
 
 	return user, nil
 }
+
+func CreateUser( ctx context.Context, pool *pgxpool.Pool, user models.Users) (models.Users, error) {
+
+
+	err := pool.QueryRow(
+		ctx,
+		"INSERT INTO users (name, email, is_active) VALUES ($1,$2,$3) RETURNING id, name, email, is_active, created_at",
+		user.Name,
+		user.Email,
+		user.Is_active,
+	).Scan(
+		&user.ID,
+		&user.Name,
+		&user.Email,
+		&user.Is_active,
+		&user.Created_at,
+	)
+
+	if err != nil {
+		return models.Users{}, err
+	}
+
+	return user, nil
+
+}

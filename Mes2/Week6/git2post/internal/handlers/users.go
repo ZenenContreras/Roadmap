@@ -2,7 +2,9 @@ package handlers
 
 import (
 	"encoding/json"
+	"git2post/internal/models"
 	"git2post/internal/services"
+	"log"
 	"net/http"
 	"strconv"
 
@@ -65,4 +67,43 @@ func (h UserHandler) GetUserById (w http.ResponseWriter, r *http.Request) {
 	
 	json.NewEncoder(w).Encode(user)
 
+}
+
+func (h UserHandler) CreateUser (w http.ResponseWriter, r *http.Request){
+	var user models.Users
+
+	err := json.NewDecoder(r.Body).Decode(&user)
+
+	if err != nil {
+		WriteError(
+			w,
+			http.StatusBadRequest,
+			"INVALID_BODY",
+			"Invalid json body",
+		)
+		return
+	}
+
+	createdUser, err := services.CreateUser(
+		r.Context(),
+		h.Pool,
+		user, 
+	)
+
+	if err != nil {
+		log.Println("There was an error creating the user")
+
+		WriteError(
+			w,
+			http.StatusInternalServerError,
+			"CREATED_FAILED",
+			"There was an error creating the user",
+		)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusCreated)
+
+	json.NewEncoder(w).Encode(createdUser)
 }

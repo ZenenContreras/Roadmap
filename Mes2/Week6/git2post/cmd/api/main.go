@@ -38,6 +38,7 @@ func main() {
 
 	mux.HandleFunc("GET /users", userHandler.GetUsers)
 	mux.HandleFunc("GET /users/{id}", userHandler.GetUserById)
+	mux.HandleFunc("POST /users", userHandler.CreateUser)
 
 	mux.HandleFunc("GET /posts", handlers.GetPostsHandler)
 	mux.HandleFunc("POST /posts", handlers.CreatePost)
