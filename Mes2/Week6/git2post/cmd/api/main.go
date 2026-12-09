@@ -8,7 +8,6 @@ import (
 	"git2post/internal/handlers"
 	"log"
 	"net/http"
-
 	"github.com/joho/godotenv"
 )
 
@@ -37,6 +36,7 @@ func main() {
 	mux := http.NewServeMux()
 
 
+	mux.HandleFunc("GET /users", userHandler.GetUsers)
 	mux.HandleFunc("GET /users/{id}", userHandler.GetUserById)
 
 	mux.HandleFunc("GET /posts", handlers.GetPostsHandler)

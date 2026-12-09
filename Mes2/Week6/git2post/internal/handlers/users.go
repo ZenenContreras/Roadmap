@@ -13,6 +13,24 @@ type UserHandler struct{
 	Pool *pgxpool.Pool
 }
 
+func (h UserHandler) GetUsers (w http.ResponseWriter, r *http.Request){
+	users, err := services.GetUsers(r.Context(), h.Pool)
+
+	if err != nil {
+		WriteError(
+			w,
+			http.StatusBadRequest,
+			"INTERNAL_ERROR",
+			"Could not retrieve the users",
+		)
+	}
+
+	w.Header().Set("Content-type", "application/json")
+	w.WriteHeader(http.StatusOK)
+
+	json.NewEncoder(w).Encode(users)
+}
+
 func (h UserHandler) GetUserById (w http.ResponseWriter, r *http.Request) {
 
 	idText := r.PathValue("id")

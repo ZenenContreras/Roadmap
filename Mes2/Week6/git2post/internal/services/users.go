@@ -8,6 +8,45 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
+func GetUsers(ctx context.Context, pool *pgxpool.Pool) ([]models.Users, error){
+
+	var users []models.Users
+
+	rows, err := pool.Query(
+		ctx,
+		"SELECT id, name, email, is_Active, created_at FROM users ORDER BY id",
+	)
+
+	if err != nil {
+		return nil, err
+	}
+
+	defer rows.Close()
+
+	for rows.Next() {
+		var user models.Users
+		err := rows.Scan(
+			&user.ID,
+			&user.Name,
+			&user.Email,
+			&user.Is_active,
+			&user.Created_at,
+		)
+
+		if err != nil {
+			return nil, err
+		}
+
+		users = append(users, user)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return users, nil
+}
+
 func GetUser(ctx context.Context , pool *pgxpool.Pool ,id int) (models.Users, error) {
 
 	var user models.Users
