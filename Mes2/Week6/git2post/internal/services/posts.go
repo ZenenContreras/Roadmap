@@ -59,7 +59,7 @@ func GetPostsByUserId(ctx context.Context, pool *pgxpool.Pool, id int) ([]models
 
 	rows, err := pool.Query(
 		ctx,
-		"SELECT id, title, content, is_published, created_at, user_id from posts WHERE user_id = $1",
+		"SELECT id, title, content, is_published, created_at, user_id from posts WHERE user_id = $1 order by created_at DESC",
 		id,
 	)
 
@@ -99,6 +99,30 @@ func GetPostsByUserId(ctx context.Context, pool *pgxpool.Pool, id int) ([]models
 
 func DeletePostById(id int) (models.Post, error) {
 	var post models.Post
+
+	return post, nil
+}
+
+func GetPostByID (ctx context.Context, pool *pgxpool.Pool, id int) (models.Post, error){
+	var post models.Post
+
+	err := pool.QueryRow(
+		ctx, 
+		"SELECT * FROM POSTS WHERE id = $1",
+		id,
+	).Scan(
+		&post.ID,
+		&post.Title,
+		&post.Content,
+		&post.Is_published,
+		&post.Created_at,
+		&post.User_id,
+	)
+
+	if err != nil {
+		log.Printf("DATABASE QUERY ERROR: %v", err)
+		return models.Post{}, err
+	}
 
 	return post, nil
 }

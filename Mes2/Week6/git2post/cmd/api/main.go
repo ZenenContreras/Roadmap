@@ -47,6 +47,7 @@ func main() {
 	mux.HandleFunc("DELETE /users/{id}", userHandler.DeleteUser)
 
 	mux.HandleFunc("GET /posts", postHandler.GetPosts)
+	mux.HandleFunc("GET /posts/{id}", postHandler.GetPostByID)
 	mux.HandleFunc("POST /posts", postHandler.CreatePost)
 	//mux.HandleFunc("DELETE /posts/{id}", handlers.DeletePost)
 

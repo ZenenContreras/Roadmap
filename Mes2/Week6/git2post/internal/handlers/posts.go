@@ -142,3 +142,35 @@ func (h PostHandler) CreatePost(w http.ResponseWriter, r *http.Request) {
 
 	json.NewEncoder(w).Encode(createdPost)
 }
+
+func (h PostHandler) GetPostByID (w http.ResponseWriter, r *http.Request){
+	id, err := strconv.Atoi(r.PathValue("id"))
+
+	if err!= nil || id <= 0 {
+		WriteError(
+			w,
+			http.StatusBadRequest,
+			"INVALID_PATH_VALUE",
+			"Invalid Path value",
+		)
+		return
+	}
+
+	post, err := services.GetPostByID(r.Context(), h.Pool, id)
+
+	if err != nil {
+		WriteError(
+			w,
+			http.StatusNotFound,
+			"NOT_FOUND",
+			"This user doesn't have any post",
+		)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+
+	json.NewEncoder(w).Encode(post)
+
+}
