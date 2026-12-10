@@ -49,7 +49,7 @@ func main() {
 	mux.HandleFunc("GET /posts", postHandler.GetPosts)
 	mux.HandleFunc("GET /posts/{id}", postHandler.GetPostByID)
 	mux.HandleFunc("POST /posts", postHandler.CreatePost)
-	//mux.HandleFunc("DELETE /posts/{id}", handlers.DeletePost)
+	mux.HandleFunc("DELETE /posts/{id}", postHandler.DeletePost)
 
 	log.Print("Server running at localhost:8000")
 

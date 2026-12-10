@@ -71,14 +71,9 @@ func (h PostHandler) GetPostByUserId (w http.ResponseWriter, r *http.Request) {
 }
 
 
+func (h PostHandler) DeletePost(w http.ResponseWriter, r *http.Request) {
 
-/*
-
-func DeletePost(w http.ResponseWriter, r *http.Request) {
-
-	idText := r.PathValue("id")
-
-	id, err := strconv.Atoi(idText)
+	id, err := strconv.Atoi(r.PathValue("id"))
 
 	if err != nil || id <= 0 {
 		WriteError(
@@ -90,7 +85,7 @@ func DeletePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	post, err = services.DeletePostById(id)
+	err = services.DeletePostById(r.Context(), h.Pool, id)
 
 	if err != nil {
 		WriteError(
@@ -102,11 +97,10 @@ func DeletePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusNoContent)
 
 }
-
-*/
 
 
 func (h PostHandler) CreatePost(w http.ResponseWriter, r *http.Request) {
@@ -163,7 +157,7 @@ func (h PostHandler) GetPostByID (w http.ResponseWriter, r *http.Request){
 			w,
 			http.StatusNotFound,
 			"NOT_FOUND",
-			"This user doesn't have any post",
+			"This Post doesn't exist",
 		)
 		return
 	}

@@ -97,10 +97,22 @@ func GetPostsByUserId(ctx context.Context, pool *pgxpool.Pool, id int) ([]models
 	return posts, nil
 }
 
-func DeletePostById(id int) (models.Post, error) {
-	var post models.Post
+func DeletePostById(ctx context.Context, pool *pgxpool.Pool, id int) error{
 
-	return post, nil
+	tag, err := pool.Exec(
+		ctx,
+		"DELETE FROM posts where id = $1",
+		id,
+	)
+
+	if err != nil {
+		log.Printf("DATABASE QUERY ERROR: %v", err)
+		return err
+	}
+
+	log.Println("Rows affected:", tag.RowsAffected())
+
+	return nil
 }
 
 func GetPostByID (ctx context.Context, pool *pgxpool.Pool, id int) (models.Post, error){
