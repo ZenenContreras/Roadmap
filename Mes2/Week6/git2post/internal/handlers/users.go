@@ -92,8 +92,6 @@ func (h UserHandler) CreateUser (w http.ResponseWriter, r *http.Request){
 	)
 
 	if err != nil {
-		log.Println("There was an error creating the user")
-
 		WriteError(
 			w,
 			http.StatusInternalServerError,

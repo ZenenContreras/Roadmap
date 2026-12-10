@@ -33,18 +33,22 @@ func main() {
 		Pool: pool,
 	}
 
+	postHandler := handlers.PostHandler{
+		Pool: pool,
+	}
+
 	mux := http.NewServeMux()
 
 
 	mux.HandleFunc("GET /users", userHandler.GetUsers)
 	mux.HandleFunc("GET /users/{id}", userHandler.GetUserById)
+	mux.HandleFunc("GET /users/{id}/posts", postHandler.GetPostByUserId)
 	mux.HandleFunc("POST /users", userHandler.CreateUser)
 	mux.HandleFunc("DELETE /users/{id}", userHandler.DeleteUser)
 
-	mux.HandleFunc("GET /posts", handlers.GetPostsHandler)
-	mux.HandleFunc("POST /posts", handlers.CreatePost)
-	mux.HandleFunc("GET /posts/{id}", handlers.GetPost)
-	mux.HandleFunc("DELETE /posts/{id}", handlers.DeletePost)
+	mux.HandleFunc("GET /posts", postHandler.GetPosts)
+	mux.HandleFunc("POST /posts", postHandler.CreatePost)
+	//mux.HandleFunc("DELETE /posts/{id}", handlers.DeletePost)
 
 	log.Print("Server running at localhost:8000")
 

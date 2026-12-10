@@ -4,15 +4,30 @@ package handlers
 
 import (
 	"encoding/json"
+	"git2post/internal/models"
 	"git2post/internal/services"
 	"net/http"
 	"strconv"
-	"strings"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-func GetPostsHandler(w http.ResponseWriter, r *http.Request) {
+type PostHandler struct{
+	Pool *pgxpool.Pool
+}
 
-	posts := services.GetPost()
+func (h PostHandler) GetPosts(w http.ResponseWriter, r *http.Request) {
+
+	posts, err := services.GetPosts(r.Context(), h.Pool)
+
+	if err != nil {
+		WriteError(
+			w,
+			http.StatusBadRequest,
+			"INTERNAL_ERROR",
+			"Could not retrieve the Posts",
+		)
+		return		
+	}
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
@@ -20,11 +35,10 @@ func GetPostsHandler(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(posts)
 }
 
-func GetPost(w http.ResponseWriter, r *http.Request) {
 
-	idText := r.PathValue("id")
+func (h PostHandler) GetPostByUserId (w http.ResponseWriter, r *http.Request) {
 
-	id, err := strconv.Atoi(idText)
+	id, err := strconv.Atoi(r.PathValue("id"))
 
 	if err != nil || id <= 0 {
 
@@ -37,14 +51,14 @@ func GetPost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	post, err := services.GetPostById(id)
+	posts, err := services.GetPostsByUserId(r.Context(), h.Pool, id)
 
 	if err != nil {
 		WriteError(
 			w,
 			http.StatusNotFound,
-			"POST_NOT_FOUND",
-			"Post not found",
+			"NOT_FOUND",
+			"This user doesn't have any post",
 		)
 		return
 	}
@@ -52,9 +66,13 @@ func GetPost(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 
-	json.NewEncoder(w).Encode(post)
+	json.NewEncoder(w).Encode(posts)
 
 }
+
+
+
+/*
 
 func DeletePost(w http.ResponseWriter, r *http.Request) {
 
@@ -72,7 +90,7 @@ func DeletePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = services.DeletePostById(id)
+	post, err = services.DeletePostById(id)
 
 	if err != nil {
 		WriteError(
@@ -88,29 +106,14 @@ func DeletePost(w http.ResponseWriter, r *http.Request) {
 
 }
 
-type request struct {
-	Content string `json:"content"`
-}
+*/
 
-func CreatePost(w http.ResponseWriter, r *http.Request) {
 
-	if r.Method != http.MethodPost {
-		WriteError(
-			w,
-			http.StatusMethodNotAllowed,
-			"METHOD_NOT_SUPPORTED",
-			"Method not supported",
-		)
-		return
-	}
+func (h PostHandler) CreatePost(w http.ResponseWriter, r *http.Request) {
 
-	var request request
+	var post models.Post
 
-	decoder := json.NewDecoder(r.Body)
-
-	decoder.DisallowUnknownFields()
-
-	err := decoder.Decode(&request)
+	err := json.NewDecoder(r.Body).Decode(&post)
 
 	if err != nil {
 		WriteError(
@@ -122,22 +125,20 @@ func CreatePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if strings.TrimSpace(request.Content) == "" {
+	createdPost, err := services.CreatePost(r.Context(), h.Pool, post)
+
+	if err != nil {
 		WriteError(
 			w,
-			http.StatusBadRequest,
-			"CONTENT_REQUIRED",
-			"Content is required",
+			http.StatusInternalServerError,
+			"CREATED_FAILED",
+			"There was an error creating the post",
 		)
 		return
 	}
 
-	content := strings.TrimSpace(request.Content)
-
-	post := services.CreatePost(content)
-
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
 
-	json.NewEncoder(w).Encode(post)
+	json.NewEncoder(w).Encode(createdPost)
 }

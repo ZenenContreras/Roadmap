@@ -2,51 +2,130 @@
 package services
 
 import (
-	"errors"
+	"context"
 	"git2post/internal/models"
+	"log"
+
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-var posts = []models.Post{
-	{ID: 1, Content: "Learning Go 1"},
-	{ID: 2, Content: "Learning Go 2"},
-	{ID: 3, Content: "Learning Go 3"},
-}
 
-func GetPost() []models.Post {
-	return posts
-}
+func GetPosts(ctx context.Context, pool *pgxpool.Pool) ([]models.Post, error) {
 
-func GetPostById(id int) (models.Post, error) {
-	for _, post := range posts {
-		if post.ID == id {
-			return post, nil
+	var posts []models.Post
+
+	rows, err := pool.Query(
+		ctx,
+		"SELECT id, title, content, is_published, created_at, user_id FROM posts order by Id",
+	)
+
+	if err != nil {
+		log.Printf("DATABASE QUERY ERROR: %v", err)
+		return nil, err
+	}
+
+	defer rows.Close()
+
+	for rows.Next(){
+		var post models.Post
+
+		err := rows.Scan(
+			&post.ID,
+			&post.Title,
+			&post.Content,
+			&post.Is_published,
+			&post.Created_at,
+			&post.User_id,
+		)
+
+		if err != nil {
+			log.Printf("DATABASE QUERY ERROR: %v", err)
+			return nil, err
 		}
+
+		posts = append(posts, post)
 	}
 
-	return models.Post{}, errors.New("Post not found")
+	if err := rows.Err(); err != nil {
+		log.Printf("DATABASE QUERY ERROR: %v", err)
+		return nil, err
+	}
+
+	return posts, nil
 }
 
-func DeletePostById(id int) error {
+func GetPostsByUserId(ctx context.Context, pool *pgxpool.Pool, id int) ([]models.Post, error) {
+	var posts []models.Post
 
-	for i, post := range posts {
-		if post.ID == id {
-			posts = append(posts[:i], posts[i+1:]...)
-			return nil
+	rows, err := pool.Query(
+		ctx,
+		"SELECT id, title, content, is_published, created_at, user_id from posts WHERE user_id = $1",
+		id,
+	)
+
+	if err != nil {
+		log.Printf("DATABASE QUERY ERROR: %v", err)
+		return nil, err
+	}
+
+	for rows.Next(){
+		var post models.Post
+
+		rows.Scan(
+			&post.ID,
+			&post.Title,
+			&post.Content,
+			&post.Is_published,
+			&post.Created_at,
+			&post.User_id,
+		)
+
+		if err != nil {
+			log.Printf("DATABASE QUERY ERROR: %v", err)
+			return nil, err
 		}
+
+		posts = append(posts, post)
+
 	}
 
-	return errors.New("Post not found")
+	if err := rows.Err(); err != nil {
+		log.Printf("DATABASE QUERY ERROR: %v", err)
+		return nil, err
+	}
 
+	return posts, nil
 }
 
-func CreatePost(content string) models.Post {
+func DeletePostById(id int) (models.Post, error) {
+	var post models.Post
 
-	newPost := models.Post{
-		ID:      len(posts) + 1,
-		Content: content,
+	return post, nil
+}
+
+func CreatePost(ctx context.Context, pool *pgxpool.Pool, Post models.Post) (models.Post, error) {
+	var post models.Post
+
+	err := pool.QueryRow(
+		ctx,
+		"INSERT INTO posts (title, content, is_published, user_id) VALUES($1, $2, $3, $4) RETURNING id, title, content, is_published, created_at, user_id",
+		Post.Title,
+		Post.Content,
+		Post.Is_published,
+		Post.User_id,
+	).Scan(
+		&post.ID,
+		&post.Title,
+		&post.Content,
+		&post.Is_published,
+		&post.Created_at,
+		&post.User_id,
+	)
+
+	if err != nil {
+		log.Printf("DATABASE QUERY ERROR: %v", err)
+		return models.Post{}, err
 	}
 
-	posts = append(posts, newPost)
-
-	return newPost
+	return post, nil
 }
