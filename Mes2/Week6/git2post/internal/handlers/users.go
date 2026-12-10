@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"errors"
 	"git2post/internal/models"
 	"git2post/internal/services"
 	"log"
@@ -106,4 +107,51 @@ func (h UserHandler) CreateUser (w http.ResponseWriter, r *http.Request){
 	w.WriteHeader(http.StatusCreated)
 
 	json.NewEncoder(w).Encode(createdUser)
+}
+
+func (h UserHandler) DeleteUser (w http.ResponseWriter, r *http.Request) {
+
+	idText := r.PathValue("id")
+
+	id, err := strconv.Atoi(idText)
+
+	if err != nil || id <= 0{
+		WriteError(
+			w,
+			http.StatusBadRequest,
+			"INVALID_PATH_VALUE",
+			"Invalid Path value",
+		)
+		return
+	}
+
+	err = services.DeleteUser(
+		r.Context(),
+		h.Pool,
+		id,)
+
+	if err != nil {
+        if errors.Is(err, services.ErrUserNotFound) {
+            WriteError(
+                w,
+                http.StatusNotFound,
+                "NOT_FOUND",
+                "User not found",
+            )
+            return
+        }
+
+        log.Printf("Error deleting user: %v", err)
+
+        WriteError(
+            w,
+            http.StatusInternalServerError,
+            "INTERNAL_ERROR",
+            "An unexpected error occurred",
+        )
+        return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusNoContent)
 }

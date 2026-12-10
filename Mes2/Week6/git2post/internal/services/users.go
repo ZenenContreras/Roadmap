@@ -4,9 +4,13 @@ import (
 	"context"
 	"errors"
 	"git2post/internal/models"
+	"log"
+
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
+
+var ErrUserNotFound = errors.New("user not found")
 
 func GetUsers(ctx context.Context, pool *pgxpool.Pool) ([]models.Users, error){
 
@@ -91,4 +95,25 @@ func CreateUser( ctx context.Context, pool *pgxpool.Pool, user models.Users) (mo
 
 	return user, nil
 
+}
+
+func DeleteUser (ctx context.Context, pool *pgxpool.Pool, userId int) error {
+
+	result, err := pool.Exec(
+		ctx, 
+		"DELETE from users where id = $1 ON CASCADE",
+		userId,
+	)
+    if err != nil {
+        log.Printf("DELETE DATABASE ERROR: %v", err)
+        return err
+    }
+
+    log.Printf("ROWS AFFECTED: %d", result.RowsAffected())
+
+	if result.RowsAffected() == 0 {
+		return ErrUserNotFound
+	}
+
+	return nil
 }
