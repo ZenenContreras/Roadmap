@@ -6,8 +6,11 @@ import (
 	"context"
 	"git2post/internal/database"
 	"git2post/internal/handlers"
+	"git2post/internal/repositories"
+	"git2post/internal/services"
 	"log"
 	"net/http"
+
 	"github.com/joho/godotenv"
 )
 
@@ -29,9 +32,9 @@ func main() {
 
 	defer pool.Close()
 
-	userHandler := handlers.UserHandler{
-		Pool: pool,
-	}
+	userRepo := repositories.NewUserRepository(pool)
+	userService := services.NewUserService(userRepo)
+	userHandler := handlers.NewUserHandler(userService)
 
 	postHandler := handlers.PostHandler{
 		Pool: pool,

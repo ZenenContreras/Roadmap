@@ -8,16 +8,18 @@ import (
 	"log"
 	"net/http"
 	"strconv"
-
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type UserHandler struct{
-	Pool *pgxpool.Pool
+	service *services.UserService
+}
+
+func NewUserHandler(service *services.UserService) *UserHandler {
+    return &UserHandler{service: service}
 }
 
 func (h UserHandler) GetUsers (w http.ResponseWriter, r *http.Request){
-	users, err := services.GetUsers(r.Context(), h.Pool)
+	users, err := h.service.GetUsers(r.Context(),)
 
 	if err != nil {
 		WriteError(
@@ -50,7 +52,7 @@ func (h UserHandler) GetUserById (w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	user, err := services.GetUser(r.Context(),h.Pool, id)
+	user, err := h.service.GetUser(r.Context(), id)
 
 	if err != nil {
 		WriteError(
@@ -85,9 +87,8 @@ func (h UserHandler) CreateUser (w http.ResponseWriter, r *http.Request){
 		return
 	}
 
-	createdUser, err := services.CreateUser(
+	createdUser, err := h.service.CreateUser(
 		r.Context(),
-		h.Pool,
 		user, 
 	)
 
@@ -123,9 +124,8 @@ func (h UserHandler) DeleteUser (w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = services.DeleteUser(
+	err = h.service.DeleteUser(
 		r.Context(),
-		h.Pool,
 		id,)
 
 	if err != nil {

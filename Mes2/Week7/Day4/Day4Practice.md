@@ -7,6 +7,7 @@
 ## Starting point
 
 You already have:
+
 - A working PostgreSQL connection pool.
 - A `models.Users` struct.
 - User endpoints such as `GET /users`, `GET /users/{id}`, `POST /users`, and `DELETE /users/{id}`.
@@ -35,10 +36,11 @@ func NewUserRepository(pool *pgxpool.Pool) *PostgresUserRepository {
 ```
 
 Tasks:
-- [ ] Create the `repositories` package.
-- [ ] Add `PostgresUserRepository`.
-- [ ] Add `NewUserRepository`.
-- [ ] Keep the pool private (lowercase `pool`).
+
+- [x] Create the `repositories` package.
+- [x] Add `PostgresUserRepository`.
+- [x] Add `NewUserRepository`.
+- [x] Keep the pool private (lowercase `pool`).
 
 ## Part 2 — Define the repository interface
 
@@ -54,9 +56,10 @@ type UserRepository interface {
 ```
 
 Tasks:
-- [ ] Understand what each method promises to do.
-- [ ] Do not put HTTP request or response types in this interface.
-- [ ] Do not include `*pgxpool.Pool` in the interface methods.
+
+- [x] Understand what each method promises to do.
+- [x] Do not put HTTP request or response types in this interface.
+- [x] Do not include `*pgxpool.Pool` in the interface methods.
 
 The PostgreSQL repository will satisfy this interface by implementing all four methods.
 
@@ -71,6 +74,7 @@ func (r *PostgresUserRepository) GetAll(ctx context.Context) ([]models.Users, er
 ```
 
 Requirements:
+
 - Use `Query()`.
 - Iterate using `rows.Next()`.
 - Use `rows.Scan()` for each user.
@@ -84,6 +88,7 @@ func (r *PostgresUserRepository) GetByID(ctx context.Context, id int) (models.Us
 ```
 
 Requirements:
+
 - Use `QueryRow()`.
 - Use `Scan()`.
 - Translate `pgx.ErrNoRows` into your application-level `ErrUserNotFound`.
@@ -95,6 +100,7 @@ func (r *PostgresUserRepository) Create(ctx context.Context, user models.Users) 
 ```
 
 Requirements:
+
 - Use `INSERT ... RETURNING`.
 - Use `QueryRow()` because you want the created user returned.
 - Use parameterized placeholders (`$1`, `$2`, `$3`).
@@ -107,11 +113,13 @@ func (r *PostgresUserRepository) Delete(ctx context.Context, id int) error
 ```
 
 Requirements:
+
 - Use `Exec()`.
 - Check `RowsAffected()`.
 - Return `ErrUserNotFound` if no row was deleted.
 
 Tasks:
+
 - [ ] Implement `GetAll`.
 - [ ] Implement `GetByID`.
 - [ ] Implement `Create`.
@@ -164,6 +172,7 @@ Also implement `CreateUser` and `DeleteUser` by delegating to the repository.
 You may add business validation, such as checking that a user's name and email are not empty. Keep database queries out of this package.
 
 Tasks:
+
 - [ ] Add the `UserRepository` interface.
 - [ ] Add `UserService`.
 - [ ] Add `NewUserService`.
@@ -193,6 +202,7 @@ users, err := h.service.GetUsers(r.Context())
 ```
 
 For each endpoint:
+
 - [ ] `GET /users` calls `GetUsers`.
 - [ ] `GET /users/{id}` calls `GetUser`.
 - [ ] `POST /users` decodes JSON, then calls `CreateUser`.
@@ -220,6 +230,7 @@ userHandler := handlers.NewUserHandler(userService)
 Register the routes using `userHandler`.
 
 Tasks:
+
 - [ ] Create the repository using the pool.
 - [ ] Create the service using the repository.
 - [ ] Create the handler using the service.
@@ -233,6 +244,7 @@ Use a transaction for a realistic multi-step operation.
 **Scenario:** Create a post and assign two tags to it.
 
 Requirements:
+
 1. Begin a transaction.
 2. Insert the post and retrieve its ID using `RETURNING`.
 3. Insert both post-tag relationships using the same transaction.
@@ -263,6 +275,7 @@ You can skip implementing this if your post/tag models are not ready. Focus on u
 | Request with an invalid ID | `400 Bad Request` |
 
 Also verify:
+
 - [ ] No SQL queries remain in handlers.
 - [ ] No SQL queries remain in services.
 - [ ] Repository methods receive and pass along context.

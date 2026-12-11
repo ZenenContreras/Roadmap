@@ -5,7 +5,6 @@ import (
 	"context"
 	"git2post/internal/models"
 	"log"
-
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
